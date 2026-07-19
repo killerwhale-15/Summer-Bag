@@ -859,6 +859,22 @@ button {
   font-size: 80px;
 }
 
+.recommendation-guide,
+.recommendation-error {
+  width: 100%;
+  margin: 0;
+  font-size: 17px;
+  text-align: center;
+}
+
+.recommendation-guide {
+  color: #2272eb;
+}
+
+.recommendation-error {
+  color: #f04452;
+}
+
 .packing-list {
   display: grid;
   gap: 2px;

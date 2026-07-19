@@ -26,7 +26,8 @@ import type { ScreenName } from "./types/navigation";
 const initialPackingItems: PackingItem[] = [];
 
 const initialWeatherSummary: WeatherSummary = {
-  summary: "자외선이 강하고 피부 타기 좋은 날씨예요\n가볍고 시원한 아이템을 챙겨보세요",
+  summary:
+    "자외선이 강하고 피부 타기 좋은 날씨예요\n가볍고 시원한 아이템을 챙겨보세요",
   iconKey: "u2601",
 };
 
@@ -43,6 +44,12 @@ function App() {
   const [tripId, setTripId] = useState<string | null>(null);
   const [tripDestination, setTripDestination] = useState("");
   const [weatherSummary, setWeatherSummary] = useState(initialWeatherSummary);
+  const [recommendationStatus, setRecommendationStatus] = useState<
+    "idle" | "loading" | "ready" | "error"
+  >("idle");
+  const [recommendationError, setRecommendationError] = useState<string | null>(
+    null,
+  );
 
   const togglePackingItem = async (id: number) => {
     const currentItem = packingItems.find((item) => item.id === id);
@@ -84,17 +91,30 @@ function App() {
 
   const createRecommendation = async (selectedTripTypes: ActivityType[]) => {
     setTripTypes(selectedTripTypes);
-    const trip = await submitTripPreferences({
-      ...tripDates,
-      region,
-      activityTypes: selectedTripTypes,
-    });
-
-    setTripId(trip.tripId);
-    setTripDestination(trip.destination);
-    setWeatherSummary(trip.weatherSummary);
-    setPackingItems(trip.packingItems);
+    setRecommendationStatus("loading");
+    setRecommendationError(null);
     setScreen("recommendation");
+
+    try {
+      const trip = await submitTripPreferences({
+        ...tripDates,
+        region,
+        activityTypes: selectedTripTypes,
+      });
+
+      setTripId(trip.tripId);
+      setTripDestination(trip.destination);
+      setWeatherSummary(trip.weatherSummary);
+      setPackingItems(trip.packingItems);
+      setRecommendationStatus("ready");
+    } catch (error) {
+      setRecommendationError(
+        error instanceof Error
+          ? error.message
+          : "추천을 만들지 못했어요. 다시 시도해 주세요.",
+      );
+      setRecommendationStatus("error");
+    }
   };
 
   const openChecklist = () => {
@@ -179,6 +199,9 @@ function App() {
         <RecommendationScreen
           onBack={() => setScreen("tripType")}
           onComplete={openChecklist}
+          isReady={recommendationStatus === "ready"}
+          errorMessage={recommendationError}
+          onRetry={() => void createRecommendation(tripTypes)}
         />
       );
     }
