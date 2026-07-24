@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { openURL } from "@apps-in-toss/web-framework";
 import { BottomSheet, Button, Loader } from "@toss/tds-mobile";
 import {
   getPurchaseLinks,
@@ -64,6 +65,8 @@ export function ShoppingBottomSheet({
   const [selectedProductIndex, setSelectedProductIndex] = useState<0 | 1>(0);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isOpeningProduct, setIsOpeningProduct] = useState(false);
+  const [openErrorMessage, setOpenErrorMessage] = useState<string | null>(null);
 
   const loadPurchaseList = useCallback(async () => {
     const requestId = ++listRequestIdRef.current;
@@ -111,6 +114,7 @@ export function ShoppingBottomSheet({
     setPurchaseLinks(null);
     setSelectedProductIndex(0);
     setErrorMessage(null);
+    setOpenErrorMessage(null);
     setIsLoading(true);
 
     if (!tripId) {
@@ -140,6 +144,8 @@ export function ShoppingBottomSheet({
     setSelectedItem(null);
     setPurchaseLinks(null);
     setErrorMessage(null);
+    setOpenErrorMessage(null);
+    setIsOpeningProduct(false);
     setIsLoading(false);
   };
 
@@ -148,13 +154,25 @@ export function ShoppingBottomSheet({
     onClose();
   };
 
-  const openSelectedProduct = () => {
+  const openSelectedProduct = async () => {
     const product = purchaseLinks?.products[selectedProductIndex];
-    if (!product) {
+    if (!product || isOpeningProduct) {
       return;
     }
 
-    window.open(product.url, "_blank", "noopener,noreferrer");
+    setIsOpeningProduct(true);
+    setOpenErrorMessage(null);
+
+    try {
+      await openURL(product.url);
+    } catch (error) {
+      console.error("구매 페이지를 열지 못했습니다.", error);
+      setOpenErrorMessage(
+        "구매 페이지를 열지 못했어요. 잠시 후 다시 시도해 주세요.",
+      );
+    } finally {
+      setIsOpeningProduct(false);
+    }
   };
 
   return (
@@ -178,10 +196,10 @@ export function ShoppingBottomSheet({
             </Button>
             <Button
               display="full"
-              disabled={purchaseLinks === null}
-              onClick={openSelectedProduct}
+              disabled={purchaseLinks === null || isOpeningProduct}
+              onClick={() => void openSelectedProduct()}
             >
-              구매하기
+              {isOpeningProduct ? "페이지를 여는 중이에요" : "구매하기"}
             </Button>
           </div>
         ) : undefined
@@ -216,7 +234,10 @@ export function ShoppingBottomSheet({
                     type="button"
                     className={`product-card${isSelected ? " product-card--selected" : ""}`}
                     aria-pressed={isSelected}
-                    onClick={() => setSelectedProductIndex(index as 0 | 1)}
+                    onClick={() => {
+                      setSelectedProductIndex(index as 0 | 1);
+                      setOpenErrorMessage(null);
+                    }}
                   >
                     <span className="product-card__image-wrap">
                       <span
@@ -233,6 +254,11 @@ export function ShoppingBottomSheet({
                   </button>
                 );
               })}
+              {openErrorMessage && (
+                <p className="product-sheet__open-error" role="alert">
+                  {openErrorMessage}
+                </p>
+              )}
             </div>
           )}
         </div>

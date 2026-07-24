@@ -51,6 +51,9 @@ export function DateScreen({ dates, onDatesChange, onBack, onNext }: DateScreenP
 
   const year = visibleMonth.getFullYear();
   const month = visibleMonth.getMonth();
+  const todayKey = toDateKey(today);
+  const currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const canMoveToPreviousMonth = visibleMonth.getTime() > currentMonth.getTime();
   const firstWeekday = new Date(year, month, 1).getDay();
   const lastDay = new Date(year, month + 1, 0).getDate();
   const calendarCells = Array.from({ length: firstWeekday + lastDay }, (_, index) =>
@@ -125,7 +128,14 @@ export function DateScreen({ dates, onDatesChange, onBack, onNext }: DateScreenP
         <div className="calendar__header">
           <strong className="calendar__month" aria-live="polite">{year}년 {month + 1}월</strong>
           <div className="calendar__controls" aria-label="달 이동">
-            <button type="button" aria-label="이전 달" onClick={() => moveMonth(-1)}>‹</button>
+            <button
+              type="button"
+              aria-label="이전 달"
+              disabled={!canMoveToPreviousMonth}
+              onClick={() => moveMonth(-1)}
+            >
+              ‹
+            </button>
             <button type="button" className="calendar__today" onClick={moveToCurrentMonth}>이번 달</button>
             <button type="button" aria-label="다음 달" onClick={() => moveMonth(1)}>›</button>
           </div>
@@ -144,7 +154,8 @@ export function DateScreen({ dates, onDatesChange, onBack, onNext }: DateScreenP
             const isInRange = Boolean(
               dates.startDate && dates.endDate && dateKey > dates.startDate && dateKey < dates.endDate,
             );
-            const isToday = toDateKey(today) === dateKey;
+            const isToday = todayKey === dateKey;
+            const isPast = dateKey < todayKey;
             const classNames = [
               isSelected ? "calendar__selected" : "",
               isInRange ? "calendar__in-range" : "",
@@ -156,7 +167,8 @@ export function DateScreen({ dates, onDatesChange, onBack, onNext }: DateScreenP
                 className={classNames}
                 key={dateKey}
                 type="button"
-                aria-label={`${year}년 ${month + 1}월 ${day}일${isStart ? ", 출발일" : ""}${isEnd ? ", 도착일" : ""}`}
+                disabled={isPast}
+                aria-label={`${year}년 ${month + 1}월 ${day}일${isPast ? ", 선택할 수 없는 지난 날짜" : ""}${isStart ? ", 출발일" : ""}${isEnd ? ", 도착일" : ""}`}
                 aria-pressed={isSelected || isInRange}
                 onClick={() => selectDate(dateKey)}
               >

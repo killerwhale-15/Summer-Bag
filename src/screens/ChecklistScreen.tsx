@@ -8,12 +8,23 @@ type ChecklistScreenProps = {
   items: PackingItem[];
   weatherSummary: WeatherSummary;
   onToggle: (id: number) => void | Promise<void>;
+  errorMessage: string | null;
+  onRetry?: () => void;
   onBack: () => void;
   onReady: () => void;
   onShopping: () => void;
 };
 
-export function ChecklistScreen({ items, weatherSummary, onToggle, onBack, onReady, onShopping }: ChecklistScreenProps) {
+export function ChecklistScreen({
+  items,
+  weatherSummary,
+  onToggle,
+  errorMessage,
+  onRetry,
+  onBack,
+  onReady,
+  onShopping,
+}: ChecklistScreenProps) {
   const checkedCount = items.filter((item) => item.checked).length;
   return (
     <ScreenShell
@@ -27,6 +38,16 @@ export function ChecklistScreen({ items, weatherSummary, onToggle, onBack, onRea
         <h1>Summer 체크리스트</h1>
         <p>{`AI가 추천한 준비물이에요 · ${checkedCount}/${items.length} 준비 완료`}</p>
       </header>
+      {errorMessage && (
+        <div className="inline-error" role="alert">
+          <p>{errorMessage}</p>
+          {onRetry && (
+            <Button size="small" variant="weak" onClick={onRetry}>
+              다시 시도
+            </Button>
+          )}
+        </div>
+      )}
       <div className="packing-list">
         {items.map((item) => <PackingItemRow key={item.id} {...item} onToggle={() => void onToggle(item.id)} />)}
       </div>

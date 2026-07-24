@@ -590,6 +590,29 @@ button {
     sans-serif;
 }
 
+.saved-trip-list button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.inline-error {
+  display: flex;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 12px;
+  color: #d22030;
+  background: #fff0f1;
+}
+
+.inline-error p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .day-trip-toggle {
   display: flex;
   width: 100%;
@@ -679,6 +702,12 @@ button {
   cursor: pointer;
 }
 
+.calendar__controls button:disabled {
+  color: #b0b8c1;
+  background: #f2f4f6;
+  cursor: default;
+}
+
 .calendar__controls .calendar__today {
   width: auto;
   padding: 0 9px;
@@ -715,6 +744,11 @@ button {
   background: transparent;
   font-size: 16px;
   cursor: pointer;
+}
+
+.calendar__days button:disabled {
+  color: #d1d6db;
+  cursor: default;
 }
 
 .calendar__days .calendar__in-range {
@@ -1086,6 +1120,15 @@ button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.product-sheet__open-error {
+  margin: 2px 0 0;
+  grid-column: 1 / -1;
+  color: #f04452;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
 }
 
 .product-card {

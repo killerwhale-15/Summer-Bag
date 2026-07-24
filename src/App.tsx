@@ -52,6 +52,10 @@ function App() {
   const [recommendationError, setRecommendationError] = useState<string | null>(
     null,
   );
+  const [packingError, setPackingError] = useState<{
+    itemId: number;
+    message: string;
+  } | null>(null);
 
   const togglePackingItem = async (id: number) => {
     const currentItem = packingItems.find((item) => item.id === id);
@@ -61,6 +65,7 @@ function App() {
     }
 
     const nextChecked = !currentItem.checked;
+    setPackingError(null);
 
     setPackingItems((items) =>
       items.map((item) =>
@@ -87,6 +92,10 @@ function App() {
           item.id === id ? { ...item, checked: currentItem.checked } : item,
         ),
       );
+      setPackingError({
+        itemId: id,
+        message: "준비 상태를 저장하지 못했어요. 다시 시도해 주세요.",
+      });
       console.error(error);
     }
   };
@@ -124,16 +133,13 @@ function App() {
   };
 
   const openSavedTrip = async (selectedTripId: string) => {
-    try {
-      const trip = await getTrip(selectedTripId);
-      setTripId(trip.tripId);
-      setWeatherSummary(trip.weatherSummary);
-      setPackingItems(trip.packingItems);
-      setChecklistBackTarget("savedTrips");
-      setScreen("checklist");
-    } catch (error) {
-      console.error(error);
-    }
+    const trip = await getTrip(selectedTripId);
+    setTripId(trip.tripId);
+    setWeatherSummary(trip.weatherSummary);
+    setPackingItems(trip.packingItems);
+    setPackingError(null);
+    setChecklistBackTarget("savedTrips");
+    setScreen("checklist");
   };
 
   const screenContent = (() => {
@@ -214,6 +220,12 @@ function App() {
           items={packingItems}
           weatherSummary={weatherSummary}
           onToggle={togglePackingItem}
+          errorMessage={packingError?.message ?? null}
+          onRetry={
+            packingError
+              ? () => void togglePackingItem(packingError.itemId)
+              : undefined
+          }
           onBack={() => setScreen(checklistBackTarget)}
           onReady={() => setScreen("ready")}
           onShopping={() => setIsShoppingOpen(true)}

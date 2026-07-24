@@ -17,6 +17,8 @@ export async function getRegions(query?: string): Promise<string[]> {
   const queryString = search.toString();
   const response = await apiFetch(
     `/regions${queryString ? `?${queryString}` : ""}`,
+    {},
+    false,
   );
   const result = (await response.json()) as RegionsApiResponse;
 
