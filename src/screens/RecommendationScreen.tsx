@@ -94,7 +94,6 @@ export function RecommendationScreen({
     }
 
     if (!isAdLoaded || !showFullScreenAd.isSupported()) {
-      completeOnce();
       return;
     }
 
@@ -146,13 +145,17 @@ export function RecommendationScreen({
           <Button
             display="full"
             size="xlarge"
-            disabled={!isReady && errorMessage === null}
+            disabled={
+              errorMessage === null && (!isReady || !isAdLoaded)
+            }
             onClick={handleComplete}
           >
             {errorMessage
               ? "다시 시도"
               : isReady
-                ? "광고보고 AI 추천 받기"
+                ? isAdLoaded
+                  ? "광고보고 AI 추천 받기"
+                  : "광고를 불러오고 있어요"
                 : "AI 추천을 만들고 있어요"}
           </Button>
         </div>

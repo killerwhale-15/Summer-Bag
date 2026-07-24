@@ -1,7 +1,8 @@
 import { TossAds } from "@apps-in-toss/web-framework";
 import { useEffect, useRef, useState } from "react";
 
-const TEST_BANNER_AD_GROUP_ID = "ait-ad-test-banner-id";
+const BANNER_AD_GROUP_ID =
+  import.meta.env.VITE_BANNER_AD_GROUP_ID ?? "ait-ad-test-banner-id";
 
 let initializationPromise: Promise<boolean> | null = null;
 
@@ -62,7 +63,7 @@ export function BottomBannerAd() {
     }
 
     const attachedBanner = TossAds.attachBanner(
-      TEST_BANNER_AD_GROUP_ID,
+      BANNER_AD_GROUP_ID,
       containerRef.current,
       {
         theme: "auto",

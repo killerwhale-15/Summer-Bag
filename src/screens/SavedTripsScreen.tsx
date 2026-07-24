@@ -48,10 +48,16 @@ export function SavedTripsScreen({ onBack, onSelect }: SavedTripsScreenProps) {
       onBack={onBack}
       compact
     >
-      {isLoading && <p role="status">여행 목록을 불러오고 있어요.</p>}
+      {isLoading && (
+        <p className="saved-trips-message" role="status">
+          <strong>여행 목록을 불러오고 있어요.</strong>
+        </p>
+      )}
       {errorMessage && <p role="alert">{errorMessage}</p>}
       {!isLoading && !errorMessage && trips.length === 0 && (
-        <p role="status">아직 저장된 여행이 없어요.</p>
+        <p className="saved-trips-message" role="status">
+          <strong>저장된 추천 내용이 없습니다</strong>
+        </p>
       )}
       <div className="saved-trip-list">
         {trips.map((trip) => (

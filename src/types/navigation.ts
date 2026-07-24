@@ -8,6 +8,4 @@ export type ScreenName =
   | "savedTrips"
   | "recommendation"
   | "checklist"
-  | "ready"
-  | "summary"
-  | "shopping";
+  | "ready";

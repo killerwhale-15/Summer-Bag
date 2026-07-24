@@ -6,8 +6,6 @@ import medicineImage from "../../imgs/약.png";
 import decorationImage from "../../imgs/장식.png";
 import carImage from "../../imgs/차.png";
 import cardImage from "../../imgs/카드.png";
-import newTripIcon from "../../imgs/Vector.png";
-import savedTripsIcon from "../../imgs/VectorFolder.png";
 
 type HomeScreenProps = {
   onNewTrip: () => void;
@@ -67,24 +65,18 @@ export function HomeScreen({ onNewTrip, onSavedTrips }: HomeScreenProps) {
       </div>
       <div className="home-actions">
         <button className="home-action" type="button" onClick={onNewTrip}>
-          <img
-            className="home-action__icon"
-            src={newTripIcon}
-            alt=""
-            draggable={false}
-          />
+          <span className="home-action__icon" aria-hidden="true">
+            🧳
+          </span>
           <span>
             <strong>새로 추천 받기</strong>
             <small>새로운 여행을 계획하고 AI 맞춤 추천을 받아보세요</small>
           </span>
         </button>
         <button className="home-action" type="button" onClick={onSavedTrips}>
-          <img
-            className="home-action__icon"
-            src={savedTripsIcon}
-            alt=""
-            draggable={false}
-          />
+          <span className="home-action__icon" aria-hidden="true">
+            🗂️
+          </span>
           <span>
             <strong>기존 추천 내용 보기</strong>
             <small>이전에 저장한 여행 준비 목록을 확인해요</small>

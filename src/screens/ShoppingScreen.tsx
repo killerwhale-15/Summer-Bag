@@ -9,12 +9,11 @@ import {
 } from "../api/recommendations";
 import { ApiError } from "../api/client";
 import { PackingItemRow } from "../components/PackingItemRow";
-import { ScreenShell } from "../components/ScreenShell";
-import { WeatherSummaryBanner } from "../components/WeatherSummaryBanner";
 
-type ShoppingScreenProps = {
+type ShoppingBottomSheetProps = {
+  open: boolean;
   tripId: string;
-  onBack: () => void;
+  onClose: () => void;
 };
 
 function getPurchaseListErrorMessage(error: unknown): string {
@@ -50,7 +49,11 @@ function getPurchaseLinkErrorMessage(error: unknown): string {
     : "상품 추천을 불러오지 못했어요.";
 }
 
-export function ShoppingScreen({ tripId, onBack }: ShoppingScreenProps) {
+export function ShoppingBottomSheet({
+  open,
+  tripId,
+  onClose,
+}: ShoppingBottomSheetProps) {
   const productRequestIdRef = useRef(0);
   const listRequestIdRef = useRef(0);
   const [purchaseList, setPurchaseList] = useState<PurchaseList | null>(null);
@@ -90,13 +93,17 @@ export function ShoppingScreen({ tripId, onBack }: ShoppingScreenProps) {
   }, [tripId]);
 
   useEffect(() => {
+    if (!open) {
+      return;
+    }
+
     void loadPurchaseList();
 
     return () => {
       listRequestIdRef.current += 1;
       productRequestIdRef.current += 1;
     };
-  }, [loadPurchaseList]);
+  }, [loadPurchaseList, open]);
 
   const loadPurchaseLinks = async (item: PackingItem) => {
     const requestId = ++productRequestIdRef.current;
@@ -128,12 +135,17 @@ export function ShoppingScreen({ tripId, onBack }: ShoppingScreenProps) {
     }
   };
 
-  const closeProductSheet = () => {
+  const showPurchaseList = () => {
     productRequestIdRef.current += 1;
     setSelectedItem(null);
     setPurchaseLinks(null);
     setErrorMessage(null);
     setIsLoading(false);
+  };
+
+  const closeSheet = () => {
+    showPurchaseList();
+    onClose();
   };
 
   const openSelectedProduct = () => {
@@ -146,59 +158,23 @@ export function ShoppingScreen({ tripId, onBack }: ShoppingScreenProps) {
   };
 
   return (
-    <ScreenShell onBack={onBack} compact bodyClassName="weather-summary-screen">
-      {purchaseList && (
-        <WeatherSummaryBanner weather={purchaseList.weatherSummary} />
-      )}
-      <header className="screen-heading weather-summary-screen__heading">
-        <h1>Sumkit 구매할 목록</h1>
-        <p>준비되지 않은 물품이 있어요</p>
-      </header>
-      <div className="packing-list shopping-list">
-        {isListLoading ? (
-          <div className="shopping-list__status" role="status">
-            <Loader size="small" label="구매 목록을 불러오는 중이에요" />
-          </div>
-        ) : listErrorMessage ? (
-          <div className="shopping-list__status" role="alert">
-            <p>{listErrorMessage}</p>
-            <Button
-              size="small"
-              variant="weak"
-              onClick={() => void loadPurchaseList()}
-            >
-              다시 시도
-            </Button>
-          </div>
-        ) : purchaseList && purchaseList.items.length > 0 ? (
-          purchaseList.items.map((item) => (
-            <PackingItemRow
-              key={item.id}
-              iconKey={item.iconKey}
-              title={item.title}
-              description={item.description}
-              actionLabel="구매하기"
-              onAction={() => void loadPurchaseLinks(item)}
-            />
-          ))
-        ) : (
-          <p className="shopping-list__empty">모든 준비물을 챙겼어요.</p>
-        )}
-      </div>
-      <BottomSheet
-        open={selectedItem !== null}
-        className="product-sheet"
-        ariaLabelledBy="product-sheet-title"
-        onClose={closeProductSheet}
-        header={
-          <h2 id="product-sheet-title" className="product-sheet__title">
-            {purchaseLinks?.title ?? selectedItem?.title} 상품 추천
-          </h2>
-        }
-        cta={
+    <BottomSheet
+      open={open}
+      className="product-sheet"
+      ariaLabelledBy="shopping-sheet-title"
+      onClose={closeSheet}
+      header={
+        <h2 id="shopping-sheet-title" className="product-sheet__title">
+          {selectedItem
+            ? `${purchaseLinks?.title ?? selectedItem.title} 상품 추천`
+            : "구매할 목록"}
+        </h2>
+      }
+      cta={
+        selectedItem ? (
           <div className="product-sheet__actions">
-            <Button variant="weak" display="full" onClick={closeProductSheet}>
-              닫기
+            <Button variant="weak" display="full" onClick={showPurchaseList}>
+              목록으로
             </Button>
             <Button
               display="full"
@@ -208,8 +184,10 @@ export function ShoppingScreen({ tripId, onBack }: ShoppingScreenProps) {
               구매하기
             </Button>
           </div>
-        }
-      >
+        ) : undefined
+      }
+    >
+      {selectedItem ? (
         <div className="product-sheet__content">
           {isLoading ? (
             <div className="product-sheet__status" aria-live="polite">
@@ -258,7 +236,42 @@ export function ShoppingScreen({ tripId, onBack }: ShoppingScreenProps) {
             </div>
           )}
         </div>
-      </BottomSheet>
-    </ScreenShell>
+      ) : (
+        <div className="packing-list shopping-list product-sheet__content">
+          <p className="shopping-list__description">
+            준비되지 않은 물품이 있어요
+          </p>
+          {isListLoading ? (
+            <div className="shopping-list__status" role="status">
+              <Loader size="small" label="구매 목록을 불러오는 중이에요" />
+            </div>
+          ) : listErrorMessage ? (
+            <div className="shopping-list__status" role="alert">
+              <p>{listErrorMessage}</p>
+              <Button
+                size="small"
+                variant="weak"
+                onClick={() => void loadPurchaseList()}
+              >
+                다시 시도
+              </Button>
+            </div>
+          ) : purchaseList && purchaseList.items.length > 0 ? (
+            purchaseList.items.map((item) => (
+              <PackingItemRow
+                key={item.id}
+                iconKey={item.iconKey}
+                title={item.title}
+                description={item.description}
+                actionLabel="구매하기"
+                onAction={() => void loadPurchaseLinks(item)}
+              />
+            ))
+          ) : (
+            <p className="shopping-list__empty">모든 준비물을 챙겼어요.</p>
+          )}
+        </div>
+      )}
+    </BottomSheet>
   );
 }

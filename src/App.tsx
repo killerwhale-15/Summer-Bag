@@ -16,9 +16,8 @@ import { ReadyScreen } from "./screens/ReadyScreen";
 import { RecommendationScreen } from "./screens/RecommendationScreen";
 import { RegionScreen } from "./screens/RegionScreen";
 import { SavedTripsScreen } from "./screens/SavedTripsScreen";
-import { ShoppingScreen } from "./screens/ShoppingScreen";
+import { ShoppingBottomSheet } from "./screens/ShoppingScreen";
 import { StartScreen } from "./screens/StartScreen";
-import { SummaryScreen } from "./screens/SummaryScreen";
 import { TossLogin } from "./screens/TossLogin";
 import { TripTypeScreen } from "./screens/TripTypeScreen";
 import type { ScreenName } from "./types/navigation";
@@ -42,8 +41,11 @@ function App() {
   });
   const [packingItems, setPackingItems] = useState(initialPackingItems);
   const [tripId, setTripId] = useState<string | null>(null);
-  const [tripDestination, setTripDestination] = useState("");
   const [weatherSummary, setWeatherSummary] = useState(initialWeatherSummary);
+  const [isShoppingOpen, setIsShoppingOpen] = useState(false);
+  const [checklistBackTarget, setChecklistBackTarget] = useState<
+    "home" | "savedTrips"
+  >("home");
   const [recommendationStatus, setRecommendationStatus] = useState<
     "idle" | "loading" | "ready" | "error"
   >("idle");
@@ -103,9 +105,9 @@ function App() {
       });
 
       setTripId(trip.tripId);
-      setTripDestination(trip.destination);
       setWeatherSummary(trip.weatherSummary);
       setPackingItems(trip.packingItems);
+      setChecklistBackTarget("home");
       setRecommendationStatus("ready");
     } catch (error) {
       setRecommendationError(
@@ -125,10 +127,10 @@ function App() {
     try {
       const trip = await getTrip(selectedTripId);
       setTripId(trip.tripId);
-      setTripDestination(trip.destination);
       setWeatherSummary(trip.weatherSummary);
       setPackingItems(trip.packingItems);
-      setScreen("summary");
+      setChecklistBackTarget("savedTrips");
+      setScreen("checklist");
     } catch (error) {
       console.error(error);
     }
@@ -212,9 +214,9 @@ function App() {
           items={packingItems}
           weatherSummary={weatherSummary}
           onToggle={togglePackingItem}
-          onBack={() => setScreen("home")}
+          onBack={() => setScreen(checklistBackTarget)}
           onReady={() => setScreen("ready")}
-          onShopping={() => setScreen("shopping")}
+          onShopping={() => setIsShoppingOpen(true)}
         />
       );
     }
@@ -228,30 +230,19 @@ function App() {
       );
     }
 
-    if (screen === "summary") {
-      return (
-        <SummaryScreen
-          destination={tripDestination}
-          items={packingItems}
-          weatherSummary={weatherSummary}
-          onBack={() => setScreen("savedTrips")}
-        />
-      );
-    }
-
-    return (
-      <ShoppingScreen
-        tripId={tripId ?? ""}
-        onBack={() => setScreen("checklist")}
-      />
-    );
+    return null;
   })();
 
-  const shouldShowBanner = screen !== "checklist" && screen !== "shopping";
+  const shouldShowBanner = screen !== "checklist";
 
   return (
     <div className="app-layout">
       <div className="app-layout__screen">{screenContent}</div>
+      <ShoppingBottomSheet
+        open={isShoppingOpen}
+        tripId={tripId ?? ""}
+        onClose={() => setIsShoppingOpen(false)}
+      />
       {shouldShowBanner && <BottomBannerAd />}
     </div>
   );

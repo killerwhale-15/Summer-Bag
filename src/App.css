@@ -444,10 +444,14 @@ button {
 }
 
 .home-action__icon {
+  display: inline-flex;
   width: 42px;
   height: 42px;
   flex: 0 0 42px;
-  object-fit: contain;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  line-height: 1;
 }
 
 .home-action > span:last-child,
@@ -570,6 +574,20 @@ button {
 .saved-trip-list small {
   color: #8b95a1;
   font-size: 12px;
+}
+
+.saved-trips-message {
+  font-family:
+    "Toss Product Sans",
+    "Tossface",
+    "SF Pro KR",
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Apple SD Gothic Neo",
+    Roboto,
+    "Noto Sans KR",
+    sans-serif;
 }
 
 .day-trip-toggle {
@@ -1015,6 +1033,13 @@ button {
 
 .shopping-list {
   padding-bottom: 24px;
+}
+
+.shopping-list__description {
+  margin: 0;
+  padding: 0 0 12px;
+  color: #6b7684;
+  font-size: 14px;
 }
 
 .shopping-list__empty {
