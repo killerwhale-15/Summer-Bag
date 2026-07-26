@@ -1,8 +1,10 @@
 #root {
   width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
   box-sizing: border-box;
+  overflow-x: hidden;
   background: #fff;
 }
 
@@ -17,8 +19,10 @@
 }
 
 .app-layout__screen {
+  min-width: 0;
   min-height: 0;
   flex: 1;
+  overflow: hidden;
 }
 
 .app-layout__screen > .start-screen,
@@ -139,6 +143,9 @@ button {
 
 .screen-shell {
   display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 100vh;
   height: 100dvh;
   flex-direction: column;
@@ -297,18 +304,31 @@ button {
 }
 
 .weather-summary-screen {
+  display: flex;
+  min-width: 0;
   padding-top: 0;
+  padding-bottom: 0;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .weather-summary-banner {
   display: flex;
+  width: calc(100% + 40px);
+  max-width: calc(100% + 40px);
+  min-width: 0;
   min-height: 80px;
   margin: 0 -20px 16px;
   padding: 11px 24px;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   background: #e5efff;
+}
+
+.weather-summary-banner > div {
+  min-width: 0;
 }
 
 .weather-summary-banner h2 {
@@ -324,6 +344,7 @@ button {
   color: #4e5968;
   font-size: 13px;
   line-height: 1.45;
+  overflow-wrap: anywhere;
   white-space: pre-line;
 }
 
@@ -343,6 +364,7 @@ button {
 
 .weather-summary-screen__heading {
   margin-bottom: 10px;
+  flex: none;
 }
 
 .trip-setup-screen {
@@ -970,6 +992,9 @@ button {
 .check-button {
   width: 28px;
   height: 28px;
+  min-width: 28px;
+  padding: 0;
+  flex: 0 0 28px;
   border: 2px solid #d1d6db;
   border-radius: 50%;
   color: transparent;
@@ -980,6 +1005,42 @@ button {
   border-color: #3182f6;
   color: #fff;
   background: #3182f6;
+}
+
+.weather-summary-screen .packing-list {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+}
+
+.weather-summary-screen .packing-row {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 2px;
+  flex: 1 1 0;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.weather-summary-screen .packing-row__emoji {
+  flex: 0 0 34px;
+}
+
+.weather-summary-screen .packing-row__copy {
+  overflow: hidden;
+}
+
+.weather-summary-screen .packing-row__copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .row-action {
@@ -993,7 +1054,16 @@ button {
 
 .double-actions {
   display: flex;
+  width: 100%;
+  min-width: 0;
   gap: 8px;
+  overflow: hidden;
+}
+
+.double-actions > * {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 0;
 }
 
 .ready-visual {
@@ -1066,7 +1136,40 @@ button {
 }
 
 .shopping-list {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding-bottom: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: hidden;
+}
+
+.shopping-list .packing-row {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 2px;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.shopping-list .packing-row__emoji {
+  flex: 0 0 34px;
+}
+
+.shopping-list .packing-row__copy {
+  overflow: hidden;
+}
+
+.shopping-list .packing-row__copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shopping-list .row-action {
+  flex: none;
 }
 
 .shopping-list__description {
@@ -1105,7 +1208,7 @@ button {
 }
 
 .product-sheet__title {
-  margin: 0;
+  margin: 0 24px;
   color: #333d4b;
   font-size: 22px;
   line-height: 1.4;
