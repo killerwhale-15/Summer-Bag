@@ -226,7 +226,14 @@ function App() {
               ? () => void togglePackingItem(packingError.itemId)
               : undefined
           }
-          onBack={() => setScreen(checklistBackTarget)}
+          onBack={() => {
+            if (isShoppingOpen) {
+              setIsShoppingOpen(false);
+              return;
+            }
+
+            setScreen(checklistBackTarget);
+          }}
           onReady={() => setScreen("ready")}
           onShopping={() => setIsShoppingOpen(true)}
         />
@@ -245,7 +252,8 @@ function App() {
     return null;
   })();
 
-  const shouldShowBanner = screen !== "checklist";
+  const shouldShowBanner =
+    (screen === "savedTrips" || screen === "checklist") && !isShoppingOpen;
 
   return (
     <div className="app-layout">

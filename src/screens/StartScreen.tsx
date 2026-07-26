@@ -20,6 +20,9 @@ export function StartScreen({ onFinished }: StartScreenProps) {
           alt=""
         />
         <h1 className="brand__name">SUMKIT</h1>
+        <p className="brand__description">
+          여행 준비물을 AI가 추천하는 서비스
+        </p>
       </section>
     </main>
   );

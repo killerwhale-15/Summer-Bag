@@ -79,7 +79,7 @@ export function HomeScreen({ onNewTrip, onSavedTrips }: HomeScreenProps) {
           </span>
           <span>
             <strong>기존 추천 내용 보기</strong>
-            <small>이전에 저장한 여행 준비 목록을 확인해요</small>
+            <small>최근 여행의 준비 목록을 최대 15개까지 확인해요</small>
           </span>
         </button>
       </div>

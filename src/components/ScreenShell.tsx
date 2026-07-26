@@ -1,5 +1,6 @@
+import { graniteEvent } from "@apps-in-toss/web-framework";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
-import { AppHeader } from "./AppHeader";
 
 type ScreenShellProps = {
   title?: string;
@@ -22,6 +23,19 @@ export function ScreenShell({
   bodyClassName,
   progress,
 }: ScreenShellProps) {
+  useEffect(() => {
+    if (onBack === undefined) {
+      return;
+    }
+
+    return graniteEvent.addEventListener("backEvent", {
+      onEvent: onBack,
+      onError: (error) => {
+        console.error("뒤로가기 이벤트 처리에 실패했습니다.", error);
+      },
+    });
+  }, [onBack]);
+
   const bodyClasses = [
     "screen-shell__body",
     compact ? "screen-shell__body--compact" : "",
@@ -32,7 +46,6 @@ export function ScreenShell({
 
   return (
     <main className="screen-shell">
-      <AppHeader onBack={onBack} />
       {progress !== undefined && (
         <div className="step-progress" aria-label={`여행 정보 입력 ${Math.round(progress * 100)}% 완료`}>
           <span style={{ width: `${progress * 100}%` }} />
