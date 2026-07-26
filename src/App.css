@@ -309,7 +309,8 @@ button {
   padding-top: 0;
   padding-bottom: 0;
   flex-direction: column;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .weather-summary-banner {
@@ -372,13 +373,27 @@ button {
 }
 
 .home-screen__body {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
   padding-right: 24px;
+  padding-bottom: 16px;
   padding-left: 24px;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.home-screen__body > .screen-heading {
+  margin-bottom: clamp(8px, 2dvh, 18px);
+  flex: none;
 }
 
 .home-visual {
   position: relative;
-  height: 307px;
+  height: auto;
+  min-height: 0;
+  flex: 1 1 307px;
+  overflow: hidden;
 }
 
 .home-visual__image {
@@ -435,15 +450,17 @@ button {
 
 .home-actions {
   display: grid;
-  gap: 15px;
-  margin-top: 20px;
+  margin-top: clamp(8px, 2dvh, 20px);
+  flex: none;
+  gap: clamp(8px, 1.5dvh, 15px);
 }
 
 .home-actions .home-action {
+  min-height: clamp(76px, 11dvh, 96px);
+  padding: clamp(12px, 2dvh, 18px);
+  border-radius: 10px;
   background: #f7f8fa;
   transition: background-color 0.2s ease;
-  min-height: 96px;
-  border-radius: 10px;
 }
 
 .home-actions .home-action:hover {
@@ -982,11 +999,11 @@ button {
 }
 
 .packing-row__copy span {
-  overflow: hidden;
   color: #8b95a1;
   font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .check-button {
@@ -1011,22 +1028,22 @@ button {
   display: flex;
   width: 100%;
   min-width: 0;
-  min-height: 0;
-  flex: 1;
+  min-height: auto;
+  flex: none;
   flex-direction: column;
   gap: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .weather-summary-screen .packing-row {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  min-height: 0;
+  min-height: 72px;
   padding: 8px 2px;
-  flex: 1 1 0;
+  flex: none;
   gap: 10px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .weather-summary-screen .packing-row__emoji {
@@ -1034,7 +1051,7 @@ button {
 }
 
 .weather-summary-screen .packing-row__copy {
-  overflow: hidden;
+  overflow: visible;
 }
 
 .weather-summary-screen .packing-row__copy strong {
@@ -1139,9 +1156,11 @@ button {
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  max-height: 65dvh;
   padding-bottom: 24px;
   grid-template-columns: minmax(0, 1fr);
   overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .shopping-list .packing-row {
@@ -1151,7 +1170,7 @@ button {
   min-height: 64px;
   padding: 8px 2px;
   gap: 10px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .shopping-list .packing-row__emoji {
@@ -1159,7 +1178,7 @@ button {
 }
 
 .shopping-list .packing-row__copy {
-  overflow: hidden;
+  overflow: visible;
 }
 
 .shopping-list .packing-row__copy strong {
